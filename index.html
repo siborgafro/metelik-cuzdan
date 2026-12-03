@@ -506,8 +506,8 @@ function islem(){
     const a=acc(t.acc),cls=t.type==='gelir'?'in':t.type==='gider'?'out':'';const sign=t.type==='gelir'?'+':t.type==='gider'?'−':'';
     const sub=t.type==='transfer'?`${esc(a?.name)} → ${esc(acc(t.to)?.name)}`:`${esc(t.cat)} · ${esc(a?.name)}`;
     const ad=esc(t.note||(t.type==='transfer'?'Transfer / kart ödemesi':t.cat));
-    return `<div class="item"><div class="l"><div>${ad}${t.inst?` <span class="mute">(${t.inst.n}/${t.inst.total} taksit)</span>`:''}${t.rec?` <span class="mute" title="Tekrar eden gider">${icon('repeat','s')}</span>`:''}</div>
-      <div class="mute">${t.date.split('-').reverse().join('.')} · ${sub}</div></div>
+    return `<div class="item"><button type="button" class="hit l" data-edittx="${t.id}" aria-label="${ad} düzenle"><span class="t">${ad}${t.inst?` <span class="mute">(${t.inst.n}/${t.inst.total} taksit)</span>`:''}${t.rec?` <span class="mute" title="Tekrar eden gider">${icon('repeat','s')}</span>`:''} ${icon('edit','s')}</span>
+      <span class="mute">${t.date.split('-').reverse().join('.')} · ${sub}</span></button>
       <div class="r"><span class="amt ${cls}">${sign}${tl(t.amount)}</span><button class="del" data-del="${t.id}" aria-label="${ad} sil">${icon('x')}</button></div></div>`}).join('')+'</div>':'<div class="card mute empty">Bu ay işlem yok.</div>')+'</div></div>';
 }
 function hesap(){
@@ -567,13 +567,15 @@ function openTx(){
 function drawTx(){
   const t=F.type,opts=S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
   const card=acc(F.acc||S.accounts[0].id)?.type==='kart';
-  $('#form').innerHTML=`<div class="seg" role="group" aria-label="İşlem türü">${['gider','gelir','transfer'].map(k=>`<button type="button" data-ftype="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${{gider:'Gider',gelir:'Gelir',transfer:'Transfer / Kart'}[k]}</button>`).join('')}</div>
+  const ed=F.edit&&S.tx.find(x=>x.id===F.edit);
+  $('#form').innerHTML=`${ed?`<b class="ftitle">İşlemi düzenle${ed.inst?` <span class="mute">(${ed.inst.n}/${ed.inst.total} taksit)</span>`:''}</b>`:''}<div class="seg" role="group" aria-label="İşlem türü">${['gider','gelir','transfer'].map(k=>`<button type="button" data-ftype="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${{gider:'Gider',gelir:'Gelir',transfer:'Transfer / Kart'}[k]}</button>`).join('')}</div>
   <label>Tutar (TL)</label><input name="amount" inputmode="decimal" required placeholder="0,00" autofocus>
   <label>${t==='transfer'?'Açıklama':'Ad'}</label><input name="note" placeholder="${t==='gider'?'Örn. Migros, Netflix, Elektrik':t==='gelir'?'Örn. Ekim maaşı':'İsteğe bağlı'}">
   <label>${t==='transfer'?'Kaynak hesap':'Hesap'}</label><select name="acc">${opts}</select>
   ${t==='transfer'?`<label>Hedef hesap (kart borcu ödemesi için kartı seçin)</label><select name="to">${opts}</select>`:`<label>Kategori</label><select name="cat">${catOpts(t,F.cat)}</select>`}
   <label>Tarih</label><input name="date" type="date" value="${today()}" required>
-  ${t==='gider'?`<div id="instbox" style="${card?'':'display:none'}"><label>Taksit sayısı (1 = peşin)</label><input name="inst" type="number" min="1" max="36" value="1"></div>`:''}
+  ${ed?.inst?'<div class="mute">Yalnız bu taksit değişir; diğer taksitler olduğu gibi kalır.</div>':''}
+  ${t==='gider'&&!ed?`<div id="instbox" style="${card?'':'display:none'}"><label>Taksit sayısı (1 = peşin)</label><input name="inst" type="number" min="1" max="36" value="1"></div>`:''}
   <button class="btn" type="submit">Kaydet</button><button class="btn alt" type="button" data-act="close">Vazgeç</button>`;
   if(F.acc)$('#form [name=acc]').value=F.acc;
   if(F.to&&$('#form [name=to]'))$('#form [name=to]').value=F.to;
@@ -662,6 +664,14 @@ $('#form').addEventListener('submit',async e=>{
   }else{
     const amount=toKurus(f.get('amount'));if(!(amount>0)){alert('Geçerli bir tutar girin.');return}
     const base={type:F.type,acc:f.get('acc'),date:f.get('date'),note:f.get('note').trim()};
+    const old=F.edit&&S.tx.find(x=>x.id===F.edit);
+    if(old){
+      if(F.type==='transfer'&&base.acc===f.get('to')){alert('Kaynak ve hedef farklı olmalı.');return}
+      const v={...base,id:old.id,amount};
+      if(F.type==='transfer')v.to=f.get('to');else v.cat=f.get('cat');
+      if(old.inst)v.inst=old.inst;if(old.rec&&F.type==='gider')v.rec=old.rec;
+      S.tx[S.tx.indexOf(old)]=v;
+    }else{
     if(F.rec&&F.type==='gider'){base.rec=F.rec;const r=S.recurring.find(x=>x.id===F.rec);if(r&&!r.done.includes(F.recMo))r.done.push(F.recMo)}
     if(F.type==='transfer'){
       if(base.acc===f.get('to')){alert('Kaynak ve hedef farklı olmalı.');return}
@@ -676,6 +686,7 @@ $('#form').addEventListener('submit',async e=>{
       if(F.type==='gider'&&l){const mo=base.date.slice(0,7),inMo=t=>t.type==='gider'&&t.cat===base.cat&&t.date.startsWith(mo);
         const sp=S.tx.filter(inMo).reduce((s,t)=>s+t.amount,0),added=n===1?amount:Math.floor(amount/n),prev=sp-added;
         if(prev<=l&&sp>l)warn=`${base.cat} bütçesi ${tl(sp-l)} aşıldı.`;else if(prev<l*.8&&sp>=l*.8)warn=`${base.cat} bütçesinin %${Math.round(sp/l*100)}'i kullanıldı.`}
+    }
     }
   }
   e.target.dataset.kind='';closeSheet();await save();render();
@@ -695,6 +706,8 @@ document.addEventListener('submit',async e=>{
 
 document.addEventListener('click',async e=>{
   const el=e.target.closest('button,[data-tab],[data-editacc],[data-editrec]');if(!el)return;const d=el.dataset;
+  if(d.edittx){const t=S.tx.find(x=>x.id===d.edittx);if(!t)return;
+    F={type:t.type,acc:t.acc,to:t.to,amount:t.amount,cat:t.cat,note:t.note,date:t.date,edit:t.id};drawTx();openSheet();return}
   if(d.editacc)return openAcc(acc(d.editacc));
   if(d.editrec)return openRec(S.recurring.find(r=>r.id===d.editrec));
   if(d.recpay)return openRecPay(d.recpay,d.mo);
