@@ -71,4 +71,4 @@ sync is end-to-end encrypted to a private GitHub repo of your own.
 
 ---
 
-Bir Quenfro uygulaması.
+Bir Duldalab uygulaması.
