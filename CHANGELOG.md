@@ -3,6 +3,13 @@
 Metelik Cüzdan'ın nasıl geliştiği, sürüm sürüm. Her sürümün ayrıntısı
 [Releases](https://github.com/siborgafro/metelik-cuzdan/releases) sayfasında.
 
+## 24 Aralık 2026
+- + düğmesi telefonda alt menünün içinde; artık satır düğmelerini kapatmıyor.
+- Dokununca basma tepkisi; dokunmatikte takılı kalan hover yok; dokunma hedefleri en az 44 px.
+- Silme onayları neyin silineceğini yazıyor; form hataları alanın altında.
+- İlk açılışta "İlk hesabını ekle"; alt pencere yumuşak açılıp kapanıyor, doluyken dışına dokununca kapanmıyor.
+- Uzun işlem adları, yüzde metinleri, küçük yazı kontrastı ve klavye odağı düzeltildi.
+
 ## v0.7 · 28 Kasım 2026
 - Kredi hesabı ve kişi bazında borç/alacak hesapları.
 - Planlı ödemeler: parça parça ödenen borçlar, Hesaplar sayfasında.
