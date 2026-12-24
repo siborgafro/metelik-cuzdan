@@ -9,6 +9,7 @@ Metelik Cüzdan'ın nasıl geliştiği, sürüm sürüm. Her sürümün ayrınt�
 - Silme onayları neyin silineceğini yazıyor; form hataları alanın altında.
 - İlk açılışta "İlk hesabını ekle"; alt pencere yumuşak açılıp kapanıyor, doluyken dışına dokununca kapanmıyor.
 - Uzun işlem adları, yüzde metinleri, küçük yazı kontrastı ve klavye odağı düzeltildi.
+- Dar ekranda uzun hesap adları ve büyük tutarlar bölünmüyor.
 
 ## v0.7 · 28 Kasım 2026
 - Kredi hesabı ve kişi bazında borç/alacak hesapları.

@@ -213,6 +213,17 @@ button:active{scale:.97}
 /* satır adı, taksit etiketi ve kalem tek metin olarak sarılır */
 .hit .t{display:block;overflow-wrap:anywhere}.hit .t>.mute{display:inline}
 .hit .t .ico,.hit .t>span{margin-left:4px}
+/* ad ile tutar yan yana sığmıyorsa tutar alta iner; ad harf harf bölünmez */
+.item:has(>.hit),.card>.row:has(>.hit){flex-wrap:wrap}
+.item>.hit,.card>.row>.hit{flex:1 1 6.5em}
+.hit~.r{margin-left:auto}
+/* çok dar ekranda gelir ve gider alt alta: uzun tutar bölünmez */
+@media (max-width:359px){
+  .hero .big{font-size:32px}
+  .stats{grid-template-columns:1fr}
+  .stat{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .stat+.stat{border-left:0;border-top:1px solid var(--line)}
+}
 /* küçük yazıda kontrast (aynı renk tonları, bir basamak açık) */
 :root{--mute:#a9b5d3}
 .hero .out{color:#f5a39c}
